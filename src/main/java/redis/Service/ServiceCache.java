@@ -9,6 +9,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.cache.interceptor.CacheOperationInvocationContext;
 import org.springframework.cache.interceptor.CacheResolver;
 import org.springframework.stereotype.Service;
@@ -104,4 +105,33 @@ public class ServiceCache {
 
         System.out.println("entity-" + id + "deleted successfully");
     }
+
+
+    public record KotakUser (int kotakId , String name ,  float amount ) {}
+
+
+   @Caching(
+           cacheable = {
+               @Cacheable(cacheNames = "userKotak" ,  key = "#p0 + '_' + #p1" , cacheResolver = "dynamicResolverCache") ,
+               @Cacheable(cacheNames = "userBalance" , key = "'amount : ' + #p0" , cacheResolver = "dynamicResolverCache"),
+               @Cacheable(cacheNames = "userSession" , key = "'session : ' + '_' + #p0 " , cacheResolver = "dynamicResolverCache")
+           }
+   )
+    public KotakUser updateKotakUser ( int kid , int deposit ) {
+        return new KotakUser( kid , "User :" + kid  , deposit ) ;
+    }
+
+    @Caching(
+            put = {
+                 @CachePut(cacheNames = "userBalance" ,key =  "'amount : ' + #p0" , cacheResolver = "dynamicResolverCache")
+            } ,
+
+            evict = {
+                 @CacheEvict(cacheNames = "userSession" , key = "'session : ' + '_' + #p0 " , cacheResolver = "dynamicResolverCache")
+            }
+    )
+    public String updateBalance(int kid ,  int newBalance ) {
+         return "update Successful : " + kid + " " +  newBalance ;
+    }
 }
+

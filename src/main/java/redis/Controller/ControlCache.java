@@ -3,6 +3,7 @@ package redis.Controller;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.CacheManager;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import redis.Service.ServiceCache;
 
@@ -52,6 +53,18 @@ public class ControlCache {
     public String delete( @PathVariable("id") int id) {
        serviceCache.deleteEntity(id);
        return "deleted" +  id + " successfully " ;
+    }
+
+
+    @GetMapping("/kotak/add/{id}")
+    public ResponseEntity<?> addUser( @PathVariable("id") int id , @RequestParam int deposit ) {
+        return ResponseEntity.ok(serviceCache.updateKotakUser(id , deposit))  ;
+    }
+
+
+    @PutMapping("/kotak/transact/{id}")
+    public String updateUser( @PathVariable("id") int id , @RequestParam int newBalance ){
+        return serviceCache.updateBalance(id ,  newBalance) ;
     }
 
 }

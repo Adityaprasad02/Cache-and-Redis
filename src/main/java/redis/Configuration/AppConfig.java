@@ -42,6 +42,16 @@ public class AppConfig {
     }
 
 
+    @Bean
+    public CacheManager kotakBank () {
+        return new ConcurrentMapCacheManager(
+                "userKotak"  ,
+                "userBalance" ,
+                "userSession"
+        ) ;
+    }
+
+
 
 
 

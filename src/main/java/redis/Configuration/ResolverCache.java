@@ -21,6 +21,7 @@ public class ResolverCache implements CacheResolver {
     private final CacheManager managerForUser ;
     private final CacheManager managerForTeacher ;
     private final CacheManager managerForAdmin ;
+    private final CacheManager kotakBankCache ;
 
     private final ApplicationContext applicationContext ;
 
@@ -37,11 +38,16 @@ public class ResolverCache implements CacheResolver {
             CacheManager managerForAdmin,
 
 
+            @Qualifier("kotakBank")
+                    CacheManager kotakBankCache,
+
+
             ApplicationContext applicationContext) {
 
         this.managerForUser = managerForUser;
         this.managerForTeacher = managerForTeacher;
         this.managerForAdmin = managerForAdmin;
+        this.kotakBankCache = kotakBankCache;
         this.applicationContext = applicationContext;
     }
 
@@ -69,8 +75,11 @@ public class ResolverCache implements CacheResolver {
 
                  selectedCacheManager = managerForAdmin ;
                  cache = selectedCacheManager.getCache(cacheName) ;
+             } else if ( cacheName.equals("userKotak") || cacheName.equals("userBalance") || cacheName.equals("userSession")) {
 
-             }
+                 selectedCacheManager = kotakBankCache ;
+                 cache = selectedCacheManager.getCache(cacheName)  ;
+            }
 
             assert selectedCacheManager != null;
             assert cache != null;
