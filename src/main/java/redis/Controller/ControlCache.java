@@ -6,16 +6,19 @@ import org.springframework.cache.CacheManager;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import redis.Service.ServiceCache;
+import redis.Service.StudentServiceCache;
 
 @RestController
 @RequestMapping("/api/cache")
 public class ControlCache {
 
     private final ServiceCache serviceCache ;
+    private final StudentServiceCache studentServiceCache ;
 
 
-    public ControlCache( ServiceCache serviceCache) {
+    public ControlCache(ServiceCache serviceCache, StudentServiceCache studentServiceCache) {
         this.serviceCache = serviceCache;
+        this.studentServiceCache = studentServiceCache;
     }
 
     @GetMapping("/users/{id}")
@@ -65,6 +68,31 @@ public class ControlCache {
     @PutMapping("/kotak/transact/{id}")
     public String updateUser( @PathVariable("id") int id , @RequestParam int newBalance ){
         return serviceCache.updateBalance(id ,  newBalance) ;
+    }
+
+
+
+    @GetMapping("/student")
+    public String addStudent ( @RequestParam int id  , @RequestParam String name) {
+
+        String res =  studentServiceCache.oprStudent(id , name ) ;
+
+        // debug point ;
+        System.out.println("added + " + id ) ;
+
+        return res ;
+    }
+
+
+    @PutMapping("/student")
+    public String updateStudent ( @RequestParam int id , @RequestParam String name  ) {
+
+        String res =  studentServiceCache.oprStudent(id , name ) ;
+
+        // debug point ;
+        System.out.println("updated + " + id ) ;
+
+        return res ;
     }
 
 }
